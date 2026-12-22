@@ -1,0 +1,6 @@
+__pycache__/
+.webview/
+*.exe
+build/
+dist/
+*.spec

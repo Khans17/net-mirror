@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Ağ Aynası</title>
+<style>
+  :root { --zemin:#0d1117; --kart:#161b22; --kenar:#30363d; --yazi:#e6edf3; --soluk:#8b949e;
+          --yesil:#3fb950; --sari:#d29922; --kirmizi:#f85149; --bilgi:#58a6ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--zemin); color:var(--yazi); font:14px "Segoe UI",sans-serif; display:flex; flex-direction:column; height:100vh; }
+  header { display:flex; align-items:center; gap:16px; padding:14px 22px; border-bottom:1px solid var(--kenar); }
+  header h1 { font-size:19px; margin:0; font-weight:600; }
+  header .alt { color:var(--soluk); font-size:13px; }
+  nav { margin-left:auto; display:flex; gap:6px; }
+  button { background:#21262d; color:var(--yazi); border:1px solid var(--kenar); border-radius:6px; padding:7px 14px; font:inherit; cursor:pointer; }
+  button:hover { background:#30363d; }
+  button.ana { background:#238636; border-color:#2ea043; }
+  button.ana:hover { background:#2ea043; }
+  button.dur { background:#8e1519; border-color:#da3633; }
+  button:disabled { opacity:.5; cursor:default; }
+  nav button.secili { background:#1f6feb; border-color:#388bfd; }
+  main { flex:1; overflow:auto; padding:18px 22px; }
+  .sayfa { display:none; } .sayfa.acik { display:block; }
+  .ust { display:flex; align-items:center; gap:22px; margin-bottom:16px; }
+  .puan { width:96px; height:96px; border-radius:50%; display:grid; place-items:center; font-size:28px; font-weight:700; border:6px solid var(--kenar); flex:none; }
+  .ust .yazi h2 { margin:0 0 4px; font-size:18px; }
+  .ust .yazi div { color:var(--soluk); }
+  .ust .dugmeler { margin-left:auto; display:flex; gap:8px; }
+  .kontrol { background:var(--kart); border:1px solid var(--kenar); border-left:5px solid var(--kenar); border-radius:8px; padding:12px 16px; margin-bottom:10px; }
+  .kontrol.yesil { border-left-color:var(--yesil); } .kontrol.sari { border-left-color:var(--sari); }
+  .kontrol.kirmizi { border-left-color:var(--kirmizi); } .kontrol.bilgi { border-left-color:var(--bilgi); }
+  .kontrol .bas { display:flex; align-items:center; gap:10px; cursor:pointer; }
+  .etiket { font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px; color:#0d1117; flex:none; }
+  .etiket.yesil { background:var(--yesil); } .etiket.sari { background:var(--sari); }
+  .etiket.kirmizi { background:var(--kirmizi); } .etiket.bilgi { background:var(--bilgi); }
+  .kontrol .baslik { font-weight:600; }
+  .kontrol .ozet { color:var(--soluk); }
+  .kontrol .ok { margin-left:auto; color:var(--soluk); }
+  .kontrol .saglayici { margin:8px 0 0; }
+  .kontrol .ayr { display:none; margin-top:8px; color:var(--soluk); font-size:13px; }
+  .kontrol.acik .ayr { display:block; }
+  .kontrol .ayr ul { margin:4px 0; padding-left:20px; }
+  .oneri { margin-top:6px; color:var(--yazi); }
+  .oneri b { color:var(--bilgi); font-weight:600; }
+  .bekle { text-align:center; padding:80px 0; color:var(--soluk); font-size:16px; }
+  .donen { width:34px; height:34px; border:4px solid var(--kenar); border-top-color:var(--bilgi); border-radius:50%; margin:0 auto 14px; animation:don 1s linear infinite; }
+  @keyframes don { to { transform:rotate(360deg); } }
+  .sayaclar { display:flex; gap:12px; margin-bottom:14px; flex-wrap:wrap; align-items:center; }
+  .sayac { background:var(--kart); border:1px solid var(--kenar); border-radius:8px; padding:10px 16px; min-width:150px; }
+  .sayac b { display:block; font-size:24px; }
+  .sayac span { color:var(--soluk); font-size:12px; }
+  .sayac.kirmizi b { color:var(--kirmizi); }
+  input { background:var(--kart); color:var(--yazi); border:1px solid var(--kenar); border-radius:6px; padding:7px 10px; font:inherit; width:240px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; color:var(--soluk); font-weight:600; padding:6px 8px; border-bottom:1px solid var(--kenar); position:sticky; top:-18px; background:var(--zemin); }
+  td { padding:5px 8px; border-bottom:1px solid #21262d; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:340px; }
+  td.yontem span { padding:1px 7px; border-radius:9px; font-size:12px; }
+  .y-dns { background:#4a1d1d; color:#ffb4ac; } .y-http { background:#5c1414; color:#fff; }
+  .y-sni { background:#3d2e05; color:#f2cc60; } .y-quic { background:#2d2a10; color:#e3d67a; } .y-ip { background:#1c2a3d; color:#9ecbff; }
+  .bilgi-kutu { background:var(--kart); border:1px solid var(--kenar); border-radius:8px; padding:10px 14px; color:var(--soluk); margin-bottom:14px; font-size:13px; }
+  .hata { color:var(--kirmizi); margin-left:10px; }
+  footer { padding:8px 22px; border-top:1px solid var(--kenar); color:var(--soluk); font-size:12px; display:flex; gap:10px; }
+  footer .bildirim { margin-left:auto; color:var(--yesil); }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Ağ Aynası</h1><div class="alt">İnternet sağlayıcın neleri görüyor?</div></div>
+  <nav>
+    <button id="sekme-tarama" class="secili" onclick="sekme('tarama')">Tarama</button>
+    <button id="sekme-canli" onclick="sekme('canli')">Canlı izleme</button>
+  </nav>
+</header>
+<main>
+  <section id="tarama" class="sayfa acik">
+    <div id="tarama-icerik"><div class="bekle"><div class="donen"></div><span id="ilerleme">Tarama başlıyor…</span></div></div>
+  </section>
+  <section id="canli" class="sayfa">
+    <div class="bilgi-kutu">Bilgisayarından çıkan paketlere bakar ve sağlayıcının <b>okuyabildiği</b> her site adını yazar.
+      Şifreli içerik (sayfalar, şifreler, mesajlar) burada çıkmaz; çünkü sağlayıcı da onları göremez.</div>
+    <div class="sayaclar">
+      <button id="baslat" class="ana" onclick="canliBaslat()">Başlat</button>
+      <button onclick="pywebview.api.temizle()">Temizle</button>
+      <input id="filtre" placeholder="Site veya program ara…" oninput="tabloCiz()">
+      <span id="canli-hata" class="hata"></span>
+    </div>
+    <div class="sayaclar">
+      <div class="sayac"><b id="s-site">0</b><span>farklı site görüldü</span></div>
+      <div class="sayac kirmizi"><b id="s-dns">0</b><span>şifresiz DNS ile</span></div>
+      <div class="sayac kirmizi"><b id="s-http">0</b><span>şifresiz HTTP ile (tam adres)</span></div>
+    </div>
+    <table>
+      <thead><tr><th>Son</th><th>Program</th><th>Site</th><th>Nasıl görüyor</th><th>Nereye gitti</th><th>Adet</th></tr></thead>
+      <tbody id="tablo"><tr><td colspan="6" style="color:var(--soluk)">Başlat'a bas, sonra bir siteye gir.</td></tr></tbody>
+    </table>
+  </section>
+</main>
+<footer><span>Bu program hiçbir ayarı değiştirmez; yalnız gösterir.</span><span class="bildirim" id="bildirim"></span></footer>
+
+<script>
+const ETIKET = { yesil:"İYİ", sari:"DİKKAT", kirmizi:"AÇIK", bilgi:"BİLGİ" };
+const RENK = { yesil:"var(--yesil)", sari:"var(--sari)", kirmizi:"var(--kirmizi)" };
+let canliSatirlar = [], calisiyor = false, taraniyor = false;
+const k = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+
+function sekme(ad) {
+  for (const s of ["tarama", "canli"]) {
+    document.getElementById(s).classList.toggle("acik", s === ad);
+    document.getElementById("sekme-" + s).classList.toggle("secili", s === ad);
+  }
+}
+
+function bildir(m) { const b = document.getElementById("bildirim"); b.textContent = m; setTimeout(() => b.textContent = "", 3000); }
+
+async function tara() {
+  if (taraniyor) return;
+  taraniyor = true;
+  document.getElementById("tarama-icerik").innerHTML = '<div class="bekle"><div class="donen"></div><span id="ilerleme">Tarama başlıyor…</span></div>';
+  const r = await pywebview.api.tara();
+  taraniyor = false;
+  if (!r) return;
+  if (r.hata) { document.getElementById("tarama-icerik").innerHTML = `<div class="bekle">${k(r.hata)}<br><br><button onclick="tara()">Tekrar dene</button></div>`; return; }
+  const renk = r.puan >= 75 ? "var(--yesil)" : r.puan >= 45 ? "var(--sari)" : "var(--kirmizi)";
+  let h = `<div class="ust"><div class="puan" style="border-color:${renk};color:${renk}">${r.puan}</div>
+    <div class="yazi"><h2>Sağlayıcının görebildikleri: ${k(r.seviye)}</h2><div>Gizlilik puanı (100 en iyisi) · ${k(r.zaman)}</div></div>
+    <div class="dugmeler"><button onclick="tara()">Yeniden tara</button><button class="ana" onclick="kopyala()">Raporu kopyala</button></div></div>`;
+  for (const c of r.kontroller) {
+    const ayr = c.ayrinti.length ? `<ul>${c.ayrinti.map(a => `<li>${k(a)}</li>`).join("")}</ul>` : "";
+    const oneri = c.oneri ? `<div class="oneri"><b>Ne yapılabilir:</b> ${k(c.oneri)}</div>` : "";
+    h += `<div class="kontrol ${c.durum}${c.durum === "kirmizi" ? " acik" : ""}" onclick="this.classList.toggle('acik')">
+      <div class="bas"><span class="etiket ${c.durum}">${ETIKET[c.durum]}</span><span class="baslik">${c.no}. ${k(c.baslik)}</span>
+      <span class="ozet">— ${k(c.ozet)}</span><span class="ok">▾</span></div>
+      <div class="saglayici">${k(c.saglayici)}</div><div class="ayr">${ayr}${oneri}</div></div>`;
+  }
+  document.getElementById("tarama-icerik").innerHTML = h;
+}
+
+async function kopyala() { await pywebview.api.rapor_kopyala(); bildir("Rapor panoya kopyalandı"); }
+
+async function canliBaslat() {
+  if (calisiyor) { await pywebview.api.canli_durdur(); return; }
+  const hata = await pywebview.api.canli_baslat();
+  document.getElementById("canli-hata").textContent = hata || "";
+}
+
+function yontemSinif(y) {
+  if (y.startsWith("DNS")) return "y-dns"; if (y === "HTTP") return "y-http";
+  if (y.startsWith("QUIC")) return "y-quic"; if (y.startsWith("IP")) return "y-ip"; return "y-sni";
+}
+
+function tabloCiz() {
+  const f = document.getElementById("filtre").value.toLowerCase();
+  const s = canliSatirlar.filter(x => !f || x.site.toLowerCase().includes(f) || x.program.toLowerCase().includes(f));
+  document.getElementById("tablo").innerHTML = s.length ? s.map(x => `<tr><td>${k(x.son)}</td><td>${k(x.program)}</td>
+    <td title="${k(x.site)}">${k(x.site)}</td><td class="yontem"><span class="${yontemSinif(x.yontem)}">${k(x.yontem)}</span></td>
+    <td title="${k(x.hedef)}">${k(x.hedef)}</td><td>${x.adet}</td></tr>`).join("")
+    : `<tr><td colspan="6" style="color:var(--soluk)">${calisiyor ? "Dinleniyor… bir siteye gir." : "Başlat'a bas, sonra bir siteye gir."}</td></tr>`;
+}
+
+async function yokla() {
+  try {
+    const d = await pywebview.api.canli_durum();
+    const el = document.getElementById("ilerleme"); if (el && d.ilerleme) el.textContent = d.ilerleme;
+    calisiyor = d.calisiyor;
+    const b = document.getElementById("baslat");
+    b.textContent = calisiyor ? "Durdur" : "Başlat"; b.className = calisiyor ? "dur" : "ana";
+    if (d.hata) document.getElementById("canli-hata").textContent = d.hata;
+    document.getElementById("s-site").textContent = d.site_sayisi;
+    document.getElementById("s-dns").textContent = d.dns;
+    document.getElementById("s-http").textContent = d.http;
+    canliSatirlar = d.satirlar; tabloCiz();
+  } catch (e) {}
+  setTimeout(yokla, 1000);
+}
+
+window.addEventListener("pywebviewready", () => { tara(); yokla(); });
+</script>
+</body>
+</html>
